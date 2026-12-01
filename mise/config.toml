@@ -55,6 +55,7 @@ ruff = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 "go:github.com/go-delve/delve/cmd/dlv" = "latest"
 golangci-lint = "latest"
+"npm:svelte-language-server" = "latest"
 
 # -- |   SETTINGS   | -- #
 [settings]
