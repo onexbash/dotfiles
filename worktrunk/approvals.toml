@@ -2,4 +2,7 @@
 approved-commands = [
     "wt step copy-ignored --to {{ branch }}",
     "pnpm install --frozen-lockfile --prefer-offline",
+    "wt step copy-ignored --require-include",
+    "[ ! -f pnpm-lock.yaml ] || pnpm install --frozen-lockfile",
+    "just verify",
 ]
