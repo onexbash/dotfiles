@@ -11,6 +11,9 @@
   },
   "permissions": {
     "allow": [
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(just *)",
       "Bash(pnpm *)",
       "Bash(go *)",
       "Bash(gofmt *)",
@@ -19,7 +22,6 @@
       "Bash(git *)",
       "Bash(gh *)",
       "Bash(wt *)",
-      "Bash(just *)",
       "Bash(mise *)",
       "Bash(podman *)",
       "Bash(podman-compose *)",
@@ -71,8 +73,6 @@
       "Bash(git stash drop *)",
       "Bash(gh pr merge *)",
       "Bash(gh repo delete *)",
-      "Bash(pnpm dlx *)",
-      "Bash(pnpx *)",
       "Bash(tofu apply *)",
       "Bash(tofu destroy *)",
       "Bash(podman system prune *)"
@@ -122,6 +122,16 @@
           {
             "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_CONFIG_DIR/hooks/prefer-builtin-tools.sh\"",
             "timeout": 5
           }
         ]
