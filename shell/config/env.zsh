@@ -11,13 +11,17 @@ export XDG_BIN_DIR="${HOME}/.local/bin"
 
 # --   CUSTOM   -- #
 # Directory Shortcuts
-export XDEV="$HOME/dev" # Dev Directory
+export XDEV="$HOME/dev" # Dev Directory # TODO: move to ~/dev/cratos & ~/dev/onexbash
 export XCONFIG="$XDG_CONFIG_HOME" # Config Directory
 export XENV="$XDG_CONFIG_HOME/shell/context" # Context Directory (Environment Specific Configs)
 export XCLOUD="$HOME/Library/CloudStorage/ProtonDrive-fabian@schlegel.one-folder" # Cloud Directory
+export XVAULT="$XCLOUD/Vault/keepass/onexbash.kdbx"
 export XLOGS="$XDG_STATE_HOME/logs" # Logs Directory
 export XTEMP="/tmp" # Temp Directory
 export XSHELL="zsh" # Preferred Shell
+# --   CRATOS   -- #
+export XCLOUD_CRATOS="$HOME/Library/CloudStorage/OneDrive-Cratos"
+export XVAULT_CRATOS="$XCLOUD_CRATOS/Internal_IT_Services/Vault/Team-Digital.kdbx"
 
 # Package Managers
 export XPKG_SYSTEM="brew"

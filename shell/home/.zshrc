@@ -20,6 +20,7 @@ function config_files() {
     "autoreload.zsh"
     "functions.zsh"
     "tools.zsh"
+    "secrets.zsh"
     "completions.zsh"
     "aliases.zsh"
   )
