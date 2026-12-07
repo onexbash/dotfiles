@@ -2,11 +2,12 @@
 # --   GLOBAL CONFIG - mise-en-place   -- #
 # --                                   -- #
 
-# Configs defined here are overridden if a project-wide mise.toml exists
+# Merged with project configs; a project's mise.toml wins per key.
 # Usage: `mise install` & `mise doctor`
 
 # -- |   TOOLS   |-- #
 [tools]
+hk = "latest"
 azure-functions-core-tools = "latest"
 perl = "latest"
 php = "latest"
@@ -27,18 +28,18 @@ zig = "latest"
 clang = "latest"
 cmake = "latest"
 dotnet = "latest"
-# SQL
+# SQL / JVM
 mysql = "latest"
-maven = "latest"
 postgres = "latest"
+maven = "latest"
 # Node
 node = "lts"
-npm = "latest"
 pnpm = "latest"
 bun = "latest"
 yarn = "latest"
 "npm:typescript" = "latest"
-# Security
+"npm:svelte-language-server" = "latest"
+# Security / Testing
 playwright = "latest"
 osv-scanner = "latest"
 fnox = "latest"
@@ -49,66 +50,48 @@ trivy = "latest"
 terraform = "latest"
 opentofu = "latest"
 # Python
-python = { version = "3.15", postinstall = "mise sync python --uv" } # Global Interpreter; synced with uv
+python = { version = "3.15", postinstall = "mise sync python --uv" } # Global interpreter; synced with uv
 uv = "latest"
 ruff = "latest"
+# Go tooling
 "go:golang.org/x/tools/gopls" = "latest"
 "go:github.com/go-delve/delve/cmd/dlv" = "latest"
 golangci-lint = "latest"
-"npm:svelte-language-server" = "latest"
 
 # -- |   SETTINGS   | -- #
 [settings]
 activate_aggressive = true # Keep mise tools ahead of PATH entries
-activate_shims = true # Add mise shims directories to PATH
-auto_install = true # Auto Install missing tools
-idiomatic_version_file_enable_tools = [
-  "node", "go"]
-disable_backends = ["asdf", "spinel", "ubi"] # Disable Backends
-jobs = 4 # Max Parallel install jobs
-experimental = false # Experimental Features
+idiomatic_version_file_enable_tools = ["node", "go"]
+disable_backends = ["asdf", "ubi"]
+jobs = 4          # Max parallel install jobs (default: 8)
 http_timeout = "90s" # Default: 30s
-# Auto-trust configs
-trusted_config_paths = [
+trusted_config_paths = [ # Auto-trust configs (needed for hk's `mise x` hook launcher)
   "~/dev/repos/onexbash",
   "~/dev/repos/cratos",
   "~/.local/share/dotfiles",
 ]
 
-# -- SETTINGS: self_update -- #
 [settings.self_update]
-auto = true                # Enable/Disable Auto-Updates
-check_duration = "4h"      # frequency
+auto = true
+check_duration = "4h"
 
-# -- SETTINGS: tool_update -- #
 [settings.tool_update]
 global_auto = true
 check_duration = "4h"
+self_update_first = true # update mise before updating tools
 
-# -- SETTINGS: npm -- #
-[settings.npm]
-package_manager = "pnpm"
-
-# -- SETTINGS: go -- #
 [settings.go]
-set_gobin = false # go install → $GOPATH/bin
+set_gobin = false # go install → ~/go/bin (added to PATH below)
 
-# -- SETTINGS: node -- #
-# [settings.node]
-# cflags="" # CFLAGS for compiling node.js
-
-# -- SETTINGS: python -- #
 [settings.python]
-uv_venv_auto = "source" # TODO: check if it should be `source` or `create|source`
+uv_venv_auto = "source" # activate a uv project's .venv; let uv create it
 
 # -- |   ENV   | -- #
 [env]
-GOPATH = "{{env.HOME}}/go"
-PIP_REQUIRE_VIRTUALENV = "true" # stops accidental installations outside a virtual environment
+_.path = ["{{env.HOME}}/go/bin"]
+PIP_REQUIRE_VIRTUALENV = "true" # stops accidental installs outside a virtualenv
 
-
-# -- |   TASKS   | -- #
-[tasks.sync_python]
-description = "Sync Python Installations between mise & uv"
-alias = "pysync"
-run = "mise sync python --uv"
+# -- |   BOOTSTRAP   | -- #
+[bootstrap.hooks.post-tools]
+description = "Install hk's Git hooks (Global)"
+run = "mise exec -- hk install --global --mise"
