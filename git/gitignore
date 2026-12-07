@@ -51,6 +51,8 @@ $RECYCLE.BIN/
 .worktrees/
 # Claude Code
 CLAUDE.local.md
+PROMPT.md
+prompt.md
 **/.claude/settings.local.json
 **/.claude/worktrees/
 **/.claude/agent-memory-local/

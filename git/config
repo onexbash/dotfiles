@@ -43,6 +43,8 @@
 	helper = /usr/local/share/gcm-core/git-credential-manager
 [credential "https://dev.azure.com"]
 	useHttpPath = true
+[credential "azrepos:org/cratosde"]
+	azureAuthority = https://login.microsoftonline.com/63f98c75-61b7-4c1c-b937-da7324147db9
 
 # -- ACCOUNTS -- #
 # GitHub: onexbash
@@ -51,5 +53,13 @@
 # GitHub: cratos-fabian
 [includeIf "gitdir:~/dev/repos/cratos/"]
   path = cratos.gitconfig
-[credential "azrepos:org/cratosde"]
-	azureAuthority = https://login.microsoftonline.com/63f98c75-61b7-4c1c-b937-da7324147db9
+
+# -- GIT HOOKS (hk + mise) -- #
+# Managed by `hk install --global --mise` - don't edit by hand, re-run that command instead.
+# Skip once: HK=0 git commit | Repos without hk.pkl are skipped automatically.
+[hook "hk-pre-commit"]
+	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":/opt/homebrew/bin /opt/homebrew/bin/mise x hk -- hk run pre-commit --from-hook --staged
+	event = pre-commit
+[hook "hk-pre-push"]
+	command = test \"${HK:-1}\" = \"0\" || PATH=\"$PATH\":/opt/homebrew/bin /opt/homebrew/bin/mise x hk -- hk run pre-push --from-hook
+	event = pre-push
