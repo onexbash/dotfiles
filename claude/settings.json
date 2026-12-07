@@ -1,9 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "env": {
-    "BASH_DEFAULT_TIMEOUT_MS": "300000",
-    "BASH_MAX_TIMEOUT_MS": "1800000"
-  },
   "attribution": {
     "commit": "",
     "pr": "",
@@ -88,11 +84,15 @@
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
+      "~/.config",
+      "~/dev",
       "~/dev/repos/onexbash",
       "~/dev/repos/cratos",
-      "~/dev/worktrees",
+      "~/.local/share",
       "~/.local/share/dotfiles",
-      "~/.config"
+      "~/.local/share/oneai",
+      "~/.local/state",
+      "~/.local/state/oneai"
     ]
   },
   "model": "opus",
@@ -343,5 +343,6 @@
   "autoUpdatesChannel": "stable",
   "theme": "dark-ansi",
   "editorMode": "vim",
-  "autoCompactThreshold": 80
+  "autoCompactThreshold": 80,
+  "skipWorkflowUsageWarning": true
 }
