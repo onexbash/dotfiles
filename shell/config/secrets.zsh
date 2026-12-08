@@ -6,17 +6,56 @@
 #   KeePassXC:   kpxc://<personal|cratos>/<Group>/.../<Entry>/<Attribute>
 #                (personal = $XVAULT_KPXC, cratos = $XVAULT_KPXC_CRATOS)
 #
-#   vault_auth                          Log in to Proton Pass & unlock all KeePassXC vaults
-#   vault_auth pass [login args]        Log in to Proton Pass
-#   vault_auth kpxc [personal|cratos]   Unlock a KeePassXC vault (default: personal)
-#   vault_env  [file]                   Export the secrets referenced in $SHELL_CONFIG_DIR/secrets.env
-#   vault_ssh  [vault]                  Load the SSH keys of a Proton Pass vault (default: $XVAULT_PROTON_SSH)
-#   vault_lock                          Forget the KeePassXC master passwords
+#   vault_auth [--secrets file|prompt]                     Log in to Proton Pass & unlock all KeePassXC vaults
+#   vault_auth [--secrets file|prompt] pass [login args]   Log in to Proton Pass
+#   vault_auth [--secrets file|prompt] kpxc [personal|cratos]   Unlock a KeePassXC vault (default: personal)
+#   vault_env  [file]       Export the secrets referenced in $SHELL_CONFIG_DIR/secrets.env
+#   vault_ssh  [vault]      Load the SSH keys of a Proton Pass vault (default: $XVAULT_PROTON_SSH)
+#   vault_lock              Forget the KeePassXC master passwords
+#
+# Vault secrets ($VAULT_SECRETS_FILE, default: $XDG_CONFIG_HOME/shell/.env.secrets):
+#   VAULT_SECRET_PROTON        Proton Pass personal access token (pst_…) or extra password
+#   VAULT_SECRET_KPXC          KeePassXC master password of $XVAULT_KPXC
+#   VAULT_SECRET_KPXC_CRATOS   KeePassXC master password of $XVAULT_KPXC_CRATOS
+#   --secrets file (default): use the values that are set, prompt for the missing ones
+#   --secrets prompt:         ignore the file, always prompt (Proton Pass: browser login)
+#   The file is only read, never sourced: the values don't end up in your shell's variables.
 #
 # Optional: KPXC_KEY_FILE=<file> is used in addition to the master password.
 
+: "${VAULT_SECRETS_FILE:=${XDG_CONFIG_HOME:-$HOME/.config}/shell/.env.secrets}"
+
 # keepassxc-cli is not on PATH by default on macOS: fall back to the app bundle
 KPXC_CLI=$(command -v keepassxc-cli 2>/dev/null) || KPXC_CLI=/Applications/KeePassXC.app/Contents/MacOS/keepassxc-cli
+
+# ---- Vault secrets ---- #
+
+# Print a variable's value from the secrets file (KEY=value, KEY='value' or KEY="value")
+# Fails if the file or the variable is missing, or `vault_auth --secrets prompt` is running.
+# _vault_secrets_mode is set by vault_auth: auto (default) | file | prompt
+_vault_secret() {
+  [[ -n ${ZSH_VERSION-} ]] && setopt localoptions noxtrace || { local - 2>/dev/null; set +x; } # keep secrets out of `set -x`
+  local key=$1 mode=${_vault_secrets_mode:-auto} line value
+
+  [[ $mode == prompt ]] && return 1
+  if [[ ! -r $VAULT_SECRETS_FILE ]]; then
+    [[ $mode == file ]] && log_warn "Secrets file not found: $VAULT_SECRETS_FILE (prompting instead)"
+    return 1
+  fi
+
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line#export }
+    [[ $line == "$key="* ]] || continue
+    value=${line#*=}
+    case $value in \'*\' | \"*\") value=${value:1:${#value}-2} ;; esac # strip the quotes
+  done <"$VAULT_SECRETS_FILE"
+
+  if [[ -z $value ]]; then
+    [[ $mode == file ]] && log_warn "$key is not set in $VAULT_SECRETS_FILE (prompting instead)"
+    return 1
+  fi
+  printf '%s' "$value"
+}
 
 # ---- Proton Pass ---- #
 
@@ -34,7 +73,11 @@ _pass_login_watch() {
 }
 
 # Ensure Proton Pass CLI is authenticated (arguments are passed to `pass-cli login`)
+# VAULT_SECRET_PROTON: a personal access token (pst_…) logs in without the browser,
+# any other value is used as the extra password of the browser login.
 _pass_auth() {
+  [[ -n ${ZSH_VERSION-} ]] && setopt localoptions noxtrace || { local - 2>/dev/null; set +x; }
+  local secret
   if ! command -v pass-cli >/dev/null 2>&1; then
     log_err "pass-cli not found in PATH. Install it from https://proton.me/pass/download"
     return 127
@@ -42,11 +85,22 @@ _pass_auth() {
   pass-cli info >/dev/null 2>&1 && return 0 # exits non-zero without a valid session
 
   log_warn "Proton Pass CLI is not authenticated."
-  log_info "Running: pass-cli login${*:+ $*}"
-  # Process substitution keeps pass-cli's exit status
-  if ! pass-cli login "$@" > >(_pass_login_watch) 2>&1; then
-    log_err "pass-cli login failed."
-    return 1
+  secret=$(_vault_secret VAULT_SECRET_PROTON)
+  if [[ $secret == pst_* ]]; then
+    log_info "Running: pass-cli login (personal access token from $VAULT_SECRETS_FILE)"
+    if ! PROTON_PASS_PERSONAL_ACCESS_TOKEN=$secret pass-cli login "$@"; then
+      log_err "pass-cli login with the personal access token failed."
+      return 1
+    fi
+  else
+    log_info "Running: pass-cli login${*:+ $*}"
+    local -a extra=() # extra password only if one is set (an empty one would count as wrong)
+    [[ -n $secret ]] && extra=("PROTON_PASS_EXTRA_PASSWORD=$secret")
+    # Process substitution keeps pass-cli's exit status
+    if ! env "${extra[@]}" pass-cli login "$@" > >(_pass_login_watch) 2>&1; then
+      log_err "pass-cli login failed."
+      return 1
+    fi
   fi
   if ! pass-cli info >/dev/null 2>&1; then
     log_err "Login finished, but the session could not be verified (pass-cli info still fails)."
@@ -70,12 +124,13 @@ _pass_read() {
 # keepassxc-cli has no session: a vault's master password is kept in the non-exported shell
 # variable _KPXC_PW_<vault> (child processes don't see it) until vault_lock.
 
-# Set `db` (vault file) & `pw_var` (variable holding its master password) in the calling function
+# Set `db` (vault file), `secret_key` (its variable in the secrets file) & `pw_var` (variable
+# holding the unlocked master password) in the calling function
 # Adding a vault: also add its name to vault_auth & vault_lock
 _kpxc_vault() {
   case $1 in
-    personal) db=$XVAULT_KPXC ;;
-    cratos) db=$XVAULT_KPXC_CRATOS ;;
+    personal) db=$XVAULT_KPXC secret_key=VAULT_SECRET_KPXC ;;
+    cratos) db=$XVAULT_KPXC_CRATOS secret_key=VAULT_SECRET_KPXC_CRATOS ;;
     *) log_err "Unknown KeePassXC vault: '$1' (use: personal | cratos)"; return 2 ;;
   esac
   pw_var=_KPXC_PW_$1
@@ -83,8 +138,8 @@ _kpxc_vault() {
 
 # keepassxc-cli <command> <vault> [args], with the vault's cached master password & key file
 _kpxc() {
-  [[ -n ${ZSH_VERSION-} ]] && setopt localoptions noxtrace || { local - 2>/dev/null; set +x; } # keep secrets out of `set -x`
-  local cmd=$1 db pw_var pw
+  [[ -n ${ZSH_VERSION-} ]] && setopt localoptions noxtrace || { local - 2>/dev/null; set +x; }
+  local cmd=$1 db secret_key pw_var pw
   _kpxc_vault "$2" || return
   shift 2
   eval "pw=\${$pw_var-}"
@@ -93,10 +148,10 @@ _kpxc() {
   printf '%s\n' "$pw" | "$KPXC_CLI" "$cmd" "${opts[@]}" "$db" "$@"
 }
 
-# Unlock a vault: ask for its master password (3 tries) & keep it for this shell
+# Unlock a vault with its master password from the secrets file or a prompt (3 tries)
 _kpxc_unlock() {
   [[ -n ${ZSH_VERSION-} ]] && setopt localoptions noxtrace || { local - 2>/dev/null; set +x; }
-  local name=${1:-personal} db pw_var pw try
+  local name=${1:-personal} db secret_key pw_var pw try
   _kpxc_vault "$name" || return
   eval "pw=\${$pw_var-}"
   [[ -n $pw ]] && return 0 # already unlocked
@@ -109,11 +164,20 @@ _kpxc_unlock() {
     log_err "KeePassXC vault '$name' not found: '$db'"
     return 1
   fi
+
+  # From the secrets file
+  if pw=$(_vault_secret "$secret_key"); then
+    eval "$pw_var=\$pw"
+    _kpxc db-info "$name" >/dev/null 2>&1 && return 0
+    unset "$pw_var"
+    log_warn "$secret_key in $VAULT_SECRETS_FILE is wrong (prompting instead)."
+  fi
+
+  # Prompt
   if ! { : </dev/tty; } 2>/dev/null; then
     log_err "No terminal available to ask for the master password of '$name'."
     return 1
   fi
-
   for try in 1 2 3; do
     printf 'KeePassXC master password for "%s": ' "$name" >&2
     IFS= read -rs pw </dev/tty || break
@@ -148,14 +212,33 @@ _vault_read() {
 
 # ---- Main functions ---- #
 
-# Log in to Proton Pass and/or unlock KeePassXC vaults
+# Log in to Proton Pass and/or unlock KeePassXC vaults (see the top of this file)
 vault_auth() {
-  local name failed=0
+  local _vault_secrets_mode=auto name failed=0
+  local -a args=()
   [[ -n ${I_OK-} ]] || tty_styles
+
+  # --secrets file|prompt (or --secrets=…), anywhere in the arguments
+  while (($#)); do
+    case $1 in
+      --secrets=*) _vault_secrets_mode=${1#*=} ;;
+      --secrets) _vault_secrets_mode=${2-}; (($# > 1)) && shift ;;
+      *) args+=("$1") ;;
+    esac
+    shift
+  done
+  set -- "${args[@]}"
+  case $_vault_secrets_mode in
+    auto | file | prompt) ;;
+    *) log_err "Unknown --secrets value: '$_vault_secrets_mode' (use: file | prompt)"; return 2 ;;
+  esac
+
   case ${1-} in
     '') # everything: Proton Pass & all KeePassXC vaults (keeps going if one fails)
-      vault_auth pass || failed=1
-      for name in personal cratos; do vault_auth kpxc "$name" || failed=1; done
+      _pass_auth && log_ok "Proton Pass CLI is authenticated." || failed=1
+      for name in personal cratos; do
+        _kpxc_unlock "$name" && log_ok "KeePassXC vault '$name' is unlocked." || failed=1
+      done
       return $failed ;;
     pass | proton)
       shift
