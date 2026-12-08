@@ -48,7 +48,6 @@ local plugins = {
 	nvim_lspconfig = { src = "https://github.com/neovim/nvim-lspconfig", version = r("2.*") },
 	mason = { src = "https://github.com/mason-org/mason.nvim", version = r("2.*") },
 	mason_lspconfig = { src = "https://github.com/mason-org/mason-lspconfig.nvim", version = r("2.*") },
-	otter = { src = "https://github.com/jmbuhr/otter.nvim", version = r("2.*") },
 	-- [UTILS]
 	mini = { src = "https://github.com/nvim-mini/mini.nvim", version = "stable" },
 	snacks = { src = "https://github.com/folke/snacks.nvim", version = r("2.*") },
