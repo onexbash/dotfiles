@@ -1,3 +1,4 @@
 .zsh_history*
 .bash_history*
 .zcompdump*
+secrets.plaintext
