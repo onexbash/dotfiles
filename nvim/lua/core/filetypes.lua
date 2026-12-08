@@ -29,21 +29,3 @@ filetype({
 		end,
 	},
 })
-
--- Plaintext Secrets [secret]
-filetype({ extension = { secret = "secret" } })
-
-autocmd("FileType", {
-	pattern = "secret",
-	group = vim.api.nvim_create_augroup("ft_secret", { clear = true }),
-	callback = function(args)
-		-- env buffer settings (comments, commentstring, formatoptions)
-		vim.cmd.runtime({ "ftplugin/env.{vim,lua}", bang = true })
-		-- env highlighting; deferred because Neovim resets 'syntax' to the filetype right after this
-		vim.schedule(function()
-			if vim.api.nvim_buf_is_valid(args.buf) then
-				vim.bo[args.buf].syntax = "env"
-			end
-		end)
-	end,
-})
