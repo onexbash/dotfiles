@@ -6,6 +6,10 @@
 # --  [ Secrets & Local Environments ]  -- #
 .env
 .env.local
+.env.secrets
+.env.secrets*
+.env.secret
+.env.secret*
 # mise-en-place
 mise.local.toml
 .mise.local.toml

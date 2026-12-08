@@ -1,4 +1,7 @@
 .zsh_history*
 .bash_history*
 .zcompdump*
-secrets.plaintext
+.env.secrets
+.env.secrets*
+.env.secret
+.env.secret*
