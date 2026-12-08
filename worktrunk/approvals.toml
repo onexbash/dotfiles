@@ -17,6 +17,7 @@ approved-commands = [
     "wt step copy-ignored --require-include",
     "[ ! -f pnpm-lock.yaml ] || pnpm install --frozen-lockfile",
     "just verify",
+    "bash .claude/hooks/checks.sh full",
 ]
 
 [projects."ssh.dev.azure.com/v3/cratosde/CRATOS%20-%20Admin%20Tools/Graph%20API%20Utility"]
