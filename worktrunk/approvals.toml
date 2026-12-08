@@ -1,4 +1,18 @@
+[projects."/private/tmp/claude-501/spike/repo"]
+approved-commands = [
+    "wt step copy-ignored",
+    "bash .claude/hooks/checks.sh setup",
+    "just verify",
+]
+
 [projects."github.com/onexbash/dotfiles"]
+approved-commands = [
+    "wt step copy-ignored --require-include",
+    "[ ! -f pnpm-lock.yaml ] || pnpm install --frozen-lockfile",
+    "just verify",
+]
+
+[projects."github.com/onexbash/onesetup"]
 approved-commands = [
     "wt step copy-ignored --require-include",
     "[ ! -f pnpm-lock.yaml ] || pnpm install --frozen-lockfile",
@@ -19,6 +33,8 @@ approved-commands = [
     "wt step copy-ignored --require-include",
     "[ ! -f pnpm-lock.yaml ] || pnpm install --frozen-lockfile",
     "just verify",
+    "wt step copy-ignored",
+    "bash .claude/hooks/checks.sh setup",
 ]
 
 [projects."ssh.dev.azure.com/v3/cratosde/CRATOS%20-%20Templates/Template%20Repository"]
