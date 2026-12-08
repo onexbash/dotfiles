@@ -141,6 +141,9 @@ setup_autosuggestions() {
   # Load after compinit: it wraps the widgets that exist at load time.
   # (zsh-syntax-highlighting, if used, must still be sourced after this file.)
   source "$plugin"
+  # Keymap: Shift + Tab -> Accept Auto Suggestion
+  bindkey '^[[Z' autosuggest-accept
+
 }
 
 setup_compinit
