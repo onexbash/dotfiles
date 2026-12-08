@@ -11,6 +11,8 @@
       "WebFetch(*)",
       "Bash(head *)",
       "Bash(cd *)",
+      "Bash(echo *)",
+      "Bash(printf *)",
       "Bash(tail *)",
       "Bash(just *)",
       "Bash(pnpm *)",
@@ -160,6 +162,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_CONFIG_DIR/hooks/hk-hook.sh\" fix",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
@@ -213,6 +225,15 @@
             "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
             "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_CONFIG_DIR/hooks/hk-hook.sh\" stop",
+            "timeout": 600
           }
         ]
       }
