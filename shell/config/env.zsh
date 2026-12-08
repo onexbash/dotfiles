@@ -14,22 +14,28 @@ export XDG_BIN_DIR="${HOME}/.local/bin"
 export XDEV="$HOME/dev" # Dev Directory # TODO: move to ~/dev/cratos & ~/dev/onexbash
 export XCONFIG="$XDG_CONFIG_HOME" # Config Directory
 export XENV="$XDG_CONFIG_HOME/shell/context" # Context Directory (Environment Specific Configs)
-export XCLOUD="$HOME/Library/CloudStorage/ProtonDrive-fabian@schlegel.one-folder" # Cloud Directory
-export XVAULT="$XCLOUD/Vault/keepass/onexbash.kdbx"
+export XCLOUD_DIR="$HOME/Library/CloudStorage"
+export XCLOUD_CRATOS="$XCLOUD_DIR/OneDrive-Cratos"
+export XCLOUD="$XCLOUD_DIR/ProtonDrive-fabian@schlegel.one-folder"
 export XLOGS="$XDG_STATE_HOME/logs" # Logs Directory
 export XTEMP="/tmp" # Temp Directory
-export XSHELL="zsh" # Preferred Shell
-# --   CRATOS   -- #
-export XCLOUD_CRATOS="$HOME/Library/CloudStorage/OneDrive-Cratos"
-export XVAULT_CRATOS="$XCLOUD_CRATOS/Internal_IT_Services/Vault/Team-Digital.kdbx"
-
-# Package Managers
+# Vaults: KeePassXC
+export XVAULT_KPXC="$XCLOUD/Vault/keepass/onexbash.kdbx"
+export XVAULT_KPXC_CRATOS="$XCLOUD_CRATOS/Internal_IT_Services/Vault/Team-Digital.kdbx"
+# Vaults: Proton Pass
+export XVAULT_PROTON_DEFAULT="Default"
+export XVAULT_PROTON_DEV="Development"
+export XVAULT_PROTON_CRATOS="Cratos"
+export XVAULT_PROTON_SSH="SSH Keys"
+# Vaults: Ansible
+export XVAULT_ANSIBLE_ONESETUP="onesetup"
+# PKG-Manager
 export XPKG_SYSTEM="brew"
 export XPKG_DEVTOOLS="mise"
 export XPKG_PYTHON="uv"
 export XPKG_NODE="pnpm"
-
-# Scripts
+# Shell
+export XSHELL="zsh" # Preferred Shell
 export XSCRIPT_DIR="$XDG_CONFIG_HOME/scripts" # Scripts Directory
 export XSCRIPT_DEBUG=0
 
@@ -50,11 +56,20 @@ export MISE_STATE_DIR="${XDG_STATE_HOME}/mise"
 export MISE_CACHE_DIR="${XDG_CACHE_HOME}/mise"
 export MISE_DATA_DIR="${XDG_DATA_HOME}/mise"
 
+# Proton Pass
+export PROTON_PASS_SESSION_DIR="${XDG_DATA_HOME}/proton-pass-cli"
+
+# KeePassXC
+export KPXC_CONFIG="$XDG_CONFIG_HOME/keepassxc/keepassxc.ini"
+export KPXC_CONFIG_LOCAL="$XDG_STATE_HOME/keepassxc/keepassxc.ini"
+export KPXC_INITIAL_DIR="$XCLOUD/Vault/keepass"
+
 # Onesetup
 export ONESETUP_CONFIG="${XDG_CONFIG_HOME}/onesetup/config.yml"
 export ONESETUP_REPO="https://github.com/onexbash/onesetup.git"
 export ONESETUP_SSH_KEY="~/.ssh/id_github_onexbash"
 export ONESETUP_SSH_PASS="pass://SSH Keys/id_github_onexbash/Passphrase"
+export ONESETUP_VAULT_NAME="onesetup_onexbash"
 export ONESETUP_VAULT_PASS="pass://Development/Ansible Vault - onesetup/Secret"
 
 # Python / uv
@@ -74,10 +89,6 @@ export AZURE_DEVOPS_CACHE_DIR="${XDG_CACHE_HOME}/azure-devops"
 
 # Carapace
 export CARAPACE_BRIDGES="zsh,bash" # TODO: check if still used
-
-# Proton Pass
-export PROTON_PASS_SESSION_DIR="${XDG_DATA_HOME}/proton-pass-cli"
-export PASS_SSH_VAULT="SSH Keys"
 
 # Fnox
 export FNOX_CONFIG_DIR="${XDG_CONFIG_HOME}/fnox"
@@ -108,7 +119,7 @@ export STARSHIP_CONFIG="${XDG_CONFIG_HOME}/starship/starship.toml"
 
 # Zoxide (smart cd)
 export _ZO_ECHO=0                                          # whether to print the matched directory before navigating to it
-export _ZO_EXCLUDE_DIRS="${XCLOUD}/Vault" # exclude directories from the zoxide database
+export _ZO_EXCLUDE_DIRS="$XCLOUD/Vault" # exclude directories from the zoxide database
 export _ZO_FZF_OPTS=""                                     # fzf options during interactive selection (see: man fzf for the list of options)
 export _ZO_RESOLVE_SYMLINKS=0                              # whether to resolve symlinks before adding directories to the zoxide database
 

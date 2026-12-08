@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Called from ~/.ssh/config: Load SSH keys from Proton Pass via pass_ssh()
+# Called from ~/.ssh/config: Load SSH keys from Proton Pass via vault_ssh() -> ~/.config/shell/secrets.zsh
 
 # Keep stdout free for ssh/git; send all output to stderr
 exec 1>&2
@@ -8,5 +8,5 @@ exec 1>&2
 export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 source ~/.config/shell/util.sh || exit 1
-source ~/.config/shell/functions.zsh || exit 1
-pass_ssh "${1:-${PASS_SSH_VAULT:-SSH Keys}}"
+source ~/.config/shell/secrets.zsh || exit 1
+vault_ssh "${1:-${XVAULT_PROTON_SSH}}"
