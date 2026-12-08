@@ -1,0 +1,17 @@
+.ponytail-active
+.claude.json
+backups/
+cache/
+dev-mods/
+ide/
+plugins/
+policy-limits.json*
+ponytail-modes/
+projects/
+remote-settings.json*
+rm-guard/
+seed-admin/
+session-env/
+sessions/
+skills/synced/
+ssh/

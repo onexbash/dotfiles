@@ -64,6 +64,12 @@
       "Bash(awk *)",
       "Bash(grep *)"
     ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(~/.ssh/**)"
+    ],
     "ask": [
       "Bash(git push *)",
       "Bash(git reset --hard *)",
@@ -75,12 +81,6 @@
       "Bash(tofu apply *)",
       "Bash(tofu destroy *)",
       "Bash(podman system prune *)"
-    ],
-    "deny": [
-      "Read(**/.env)",
-      "Read(**/.env.local)",
-      "Read(**/.env.*.local)",
-      "Read(~/.ssh/**)"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
@@ -341,8 +341,8 @@
     }
   },
   "autoUpdatesChannel": "stable",
+  "skipWorkflowUsageWarning": true,
   "theme": "dark-ansi",
   "editorMode": "vim",
-  "autoCompactThreshold": 80,
-  "skipWorkflowUsageWarning": true
+  "autoCompactThreshold": 80
 }
