@@ -1,0 +1,7 @@
+# -- GITIGNORE (whitelist) -- #
+# Ignore All by Default
+/*
+
+# Un-Ignore List
+!/.gitignore
+!/config
