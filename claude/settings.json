@@ -5,13 +5,17 @@
     "pr": "",
     "sessionUrl": false
   },
+  "env": {
+    "MISE_QUIET": "1",
+    "GOTELEMETRY": "off"
+  },
   "permissions": {
     "allow": [
-      "WebFetch(domain:*)",
-      "WebFetch(*)",
+      "WebFetch",
       "Bash(head *)",
-      "Bash(command *)",
       "Bash(cd *)",
+      "Bash(taplo *)",
+      "Bash(hk *)",
       "Bash(echo *)",
       "Bash(printf *)",
       "Bash(tail *)",
@@ -61,7 +65,6 @@
       "Bash(pg_isready *)",
       "Bash(glow *)",
       "Bash(chmod *)",
-      "Bash(chown *)",
       "Bash(sed *)",
       "Bash(gsed *)",
       "Bash(awk *)",
@@ -71,7 +74,11 @@
       "Read(**/.env)",
       "Read(**/.env.local)",
       "Read(**/.env.*.local)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(**/*.pem)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -89,132 +96,60 @@
     "additionalDirectories": [
       "~/.config",
       "~/dev",
-      "~/dev/repos/onexbash",
-      "~/dev/repos/cratos",
       "~/.local/share",
-      "~/.local/share/dotfiles",
-      "~/.local/share/oneai",
-      "~/.local/state",
-      "~/.local/state/oneai"
+      "~/.local/state"
     ]
   },
   "model": "opus",
   "hooks": {
     "SessionStart": [
       {
+        "matcher": "startup|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/plan-flow.sh\" session-start",
+            "timeout": 10
           }
         ]
       },
       {
-        "matcher": "Bash",
         "hooks": [
           {
-            "type": "command",
-            "command": "bash \"$CLAUDE_CONFIG_DIR/hooks/prefer-builtin-tools.sh\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 310
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
+        "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/hk-gate.sh\" mark",
             "timeout": 5
           }
         ]
       },
       {
-        "matcher": "Edit|MultiEdit|Write",
+        "matcher": "ExitPlanMode",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_CONFIG_DIR/hooks/hk-hook.sh\" fix",
-            "timeout": 60
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/plan-flow.sh\" plan-approved",
+            "timeout": 10
           }
         ]
-      }
-    ],
-    "PostToolUseFailure": [
+      },
       {
         "hooks": [
           {
-            "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PermissionDenied": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "ElicitationResult": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -224,7 +159,29 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/hk-gate.sh\" stop",
+            "timeout": 600,
+            "statusMessage": "hk: fixing and checking changed files"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
             "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/prefer-builtin-tools.sh\"",
             "timeout": 5
           }
         ]
@@ -232,9 +189,75 @@
       {
         "hooks": [
           {
-            "type": "command",
-            "command": "bash \"$CLAUDE_CONFIG_DIR/hooks/hk-hook.sh\" stop",
-            "timeout": 600
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 310,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "hooks": [
+          {
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "ElicitationResult": [
+      {
+        "hooks": [
+          {
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "command": "tuios agent-hook claude-code --integration 3",
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -243,9 +266,9 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -254,9 +277,9 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -265,9 +288,9 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -276,9 +299,9 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "tuios agent-hook claude-code --integration 3",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -330,7 +353,11 @@
         "crates.io",
         "static.crates.io",
         "proxy.golang.org",
-        "github.com"
+        "github.com",
+        "sum.golang.org",
+        "index.crates.io",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
       ],
       "allowLocalBinding": true
     },
@@ -351,7 +378,8 @@
       "ansible-playbook *",
       "open *",
       "osascript *"
-    ]
+    ],
+    "autoAllowBashIfSandboxed": true
   },
   "spinnerTipsEnabled": false,
   "pluginConfigs": {
@@ -363,8 +391,7 @@
     }
   },
   "autoUpdatesChannel": "stable",
-  "skipWorkflowUsageWarning": true,
   "theme": "dark-ansi",
   "editorMode": "vim",
-  "autoCompactThreshold": 80
+  "askUserQuestionTimeout": "5m"
 }
