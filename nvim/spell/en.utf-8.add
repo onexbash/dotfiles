@@ -503,3 +503,6 @@ PAT's
 ShellCheck
 jdx
 diffview
+scannable
+linters
+formatters
